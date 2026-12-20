@@ -11,6 +11,10 @@
   </a>
 </p>
 
+## Compatibility
+
+[See compatibility](https://solidora.github.io/typescript/#compatibility)
+
 ## License
 
 [MIT](./LICENSE)

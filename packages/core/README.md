@@ -33,16 +33,21 @@ deno add jsr:@solidora/identifier
 
 ```ts
 import { createIdentifierProvider, type IIdentifierGenerator } from "@solidora/identifier";
+import { createTimeProvider } from "@solidora/time";
+import { adapter } from "@solidora/time-adapter-native";
 
 function createOrder(identifiers: IIdentifierGenerator<"uuid7">, item: string) {
   return { id: identifiers.generate("uuid7"), item };
 }
 
+const time = createTimeProvider(adapter).asNative().create();
 const identifiers = createIdentifierProvider()
-  .asNative((native) => native.withClock({ timestampNow: () => Date.now() }))
+  .asNative((native) => native.withClock(time.clock))
   .create();
 createOrder(identifiers, "book");
 ```
+
+The clock is any `{ timestampNow(): number }`: a [`@solidora/time`](https://npmx.dev/package/@solidora/time) provider's `clock`, as here, or `{ timestampNow: () => Date.now() }`.
 
 In tests, declare the ids:
 
@@ -121,6 +126,26 @@ A sequence returns each id once, in order. Its `whenExhausted` option says what 
 ### Driven
 
 `asDrivenBy((drive) => drive.withClock(clock).withRandomSource(bytes))` runs the native algorithms on a clock and a byte source you control, so the same inputs give the same ids on every run. `bytes` is any `{ generateBytes({ length }) }`, the same type random's and cryptography's `drive.withSource()` take. Each id reads its 32-bit words (little-endian) in one call: 4 for `"uuid4"`, 3 for `"uuid7"` and `"ulid"`, one per character for `"randomId"` (a few more for an alphabet whose size is not a power of two).
+
+With a `@solidora/time` manual clock, a test moves time itself:
+
+```ts
+import { createIdentifierProvider } from "@solidora/identifier/deterministic";
+import { createTimeProvider } from "@solidora/time/deterministic";
+import { adapter } from "@solidora/time-adapter-native";
+
+using time = createTimeProvider(adapter)
+  .asManual((manual) => manual.withInitialTime("2026-01-01T00:00Z"))
+  .create();
+const identifiers = createIdentifierProvider()
+  .asDrivenBy((drive) => drive.withClock(time.clock))
+  .create();
+
+identifiers.generate("timestampSequenceId"); // "0001767225600000-0000000000000000"
+identifiers.generate("timestampSequenceId"); // "0001767225600000-0000000000000001"
+time.clock.moveBy({ seconds: 1 });
+identifiers.generate("timestampSequenceId"); // "0001767225601000-0000000000000000"
+```
 
 Ids are only as unguessable as the byte source: never use a deterministic provider in production.
 

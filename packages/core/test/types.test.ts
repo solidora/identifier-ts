@@ -2,6 +2,7 @@ import { expectTypeOf, test } from "vite-plus/test";
 import {
   createIdentifierProvider as createNative,
   type IdentifierKind,
+  type IIdentifierGenerator,
   type IIdentifierProvider,
   type RandomId,
   type TimestampSequenceId,
@@ -89,9 +90,10 @@ test("a provider of more kinds fits a narrower need, not the other way round", (
   const all = createNative()
     .asNative((native) => native.withClock(clock))
     .create();
-  const narrow: IIdentifierProvider<"uuid7"> = all;
+  const narrow: IIdentifierGenerator<"uuid7"> = all;
   expectTypeOf(narrow.generate("uuid7")).toEqualTypeOf<Uuid>();
   const random = createNative().asNative().create();
+  expectTypeOf(random).not.toMatchTypeOf<IIdentifierGenerator<"uuid7">>();
   expectTypeOf(random).not.toMatchTypeOf<IIdentifierProvider<"uuid7">>();
   expectTypeOf(all).toMatchTypeOf<IIdentifierProvider<"uuid4" | "randomId">>();
 });

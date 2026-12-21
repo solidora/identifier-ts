@@ -32,9 +32,9 @@ deno add jsr:@solidora/identifier
 ## Quick start
 
 ```ts
-import { createIdentifierProvider, type IIdentifierProvider } from "@solidora/identifier";
+import { createIdentifierProvider, type IIdentifierGenerator } from "@solidora/identifier";
 
-function createOrder(identifiers: IIdentifierProvider<"uuid7">, item: string) {
+function createOrder(identifiers: IIdentifierGenerator<"uuid7">, item: string) {
   return { id: identifiers.generate("uuid7"), item };
 }
 
@@ -57,7 +57,7 @@ expect(createOrder(identifiers, "book").id).toBe("0190a6e2-8c3b-7a51-9f2e-3c4d5e
 
 ## Kinds
 
-One method generates every kind: `generate(kind, ...options)`. Code that needs one kind asks for the narrow type, e.g. `IIdentifierProvider<"uuid7">`.
+One method generates every kind: `generate(kind, ...options)`. Code that needs one kind asks for the narrow role, e.g. `IIdentifierGenerator<"uuid7">`; `IIdentifierProvider` is the whole provider, today the same as the generator.
 
 | Kind                    | Example                                | Sortable | Needs          |
 | ----------------------- | -------------------------------------- | -------- | -------------- |

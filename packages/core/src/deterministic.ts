@@ -24,6 +24,7 @@ export type {
   ClockedIdentifierKind,
   IdentifierKind,
   IdentifierKinds,
+  IIdentifierGenerator,
   IIdentifierProvider,
   IRandomIdOptions,
   ITimestampClock,

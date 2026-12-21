@@ -55,10 +55,10 @@ export type ClockedIdentifierKind = "timestampSequenceId";
 export type RandomizedIdentifierKind = "uuid4" | "randomId";
 
 /**
- * Generates identifiers of the kinds `TKind`. Code that needs one kind depends on the narrow
- * type, e.g. `IIdentifierProvider<"uuid7">`.
+ * Generates identifiers of the kinds `TKind`: the narrow role code depends on, e.g.
+ * `IIdentifierGenerator<"uuid7">`.
  */
-export interface IIdentifierProvider<TKind extends IdentifierKind = IdentifierKind> {
+export interface IIdentifierGenerator<TKind extends IdentifierKind = IdentifierKind> {
   /**
    * Type-only mark: never set at runtime. Keeps a provider of other kinds from passing for this
    * one, while a provider of more kinds still does.
@@ -93,3 +93,11 @@ export interface ITimestampClock {
  * `RangeError`.
  */
 export type MillisecondOverflowBehavior = "advance" | "throw";
+
+/**
+ * An identifier provider offering the kinds `TKind`: every role, today only
+ * `IIdentifierGenerator`.
+ */
+export interface IIdentifierProvider<
+  TKind extends IdentifierKind = IdentifierKind,
+> extends IIdentifierGenerator<TKind> {}

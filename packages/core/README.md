@@ -5,12 +5,7 @@
 [![license](https://img.shields.io/npm/l/@solidora/identifier?cacheSeconds=43200)](https://github.com/solidora/identifier-ts/blob/main/LICENSE)
 
 <p align="center">
-  <a href="https://solidora.github.io">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://solidora.github.io/solidora-mark-dark.svg">
-      <img alt="Solidora" src="https://solidora.github.io/solidora-mark-light.svg" height="128">
-    </picture>
-  </a>
+  <a href="https://solidora.github.io"><img alt="Solidora" src="https://solidora.github.io/solidora-mark.svg" height="128"></a>
 </p>
 
 `@solidora/identifier` makes identifiers an injectable dependency. Code that needs an id receives a provider instead of calling `crypto.randomUUID()` directly. Secure randomness and your clock in production. Deterministic in tests: declared ids, or ids driven by a clock and bytes you control.

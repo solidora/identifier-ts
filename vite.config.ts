@@ -1,6 +1,9 @@
+import codspeedPlugin from "@codspeed/vitest-plugin";
 import { defineConfig } from "vite-plus";
 
 export default defineConfig({
+  // Only active when the CodSpeed runner drives the benchmarks; plain test runs are unaffected.
+  plugins: [codspeedPlugin()],
   staged: {
     "*": "vp check --fix",
   },
@@ -31,6 +34,11 @@ export default defineConfig({
       check: {
         command: "vp check && vp run -r check",
         cache: { input: [{ auto: true }, "!coverage/**"] },
+      },
+      // Uncached: a benchmark run is a measurement, and a replayed one measures nothing.
+      bench: {
+        command: "vp test bench --run",
+        cache: false,
       },
       mutation: {
         command: "fallow mutation packages/core/src --format json -o reports/mutation/fallow.json",

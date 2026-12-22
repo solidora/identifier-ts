@@ -16,7 +16,7 @@
     },
     "packages/core": {
       "name": "@solidora/identifier",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "dependencies": {
         "@solidora/core": "^0.1.3",
         "@solidora/random": "^0.3.0",

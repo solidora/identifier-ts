@@ -1,5 +1,7 @@
 # @solidora/identifier
 
+[![CodSpeed](https://img.shields.io/endpoint?url=https://codspeed.io/badge.json)](https://app.codspeed.io/solidora/identifier-ts?utm_source=badge)
+
 ## Solid identifiers. Own identity. Better tests.
 
 <p align="center">

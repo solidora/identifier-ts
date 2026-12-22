@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.1](https://github.com/solidora/identifier-ts/compare/identifier-v0.1.0...identifier-v0.1.1) (2026-12-22)
+
+
+### Miscellaneous Chores
+
+* release 0.1.1 ([#3](https://github.com/solidora/identifier-ts/issues/3)) ([5df7a14](https://github.com/solidora/identifier-ts/commit/5df7a14a6fdf7a4fece9680a0b9bafba0694549b))
+
 ## 0.1.0 (2026-12-21)
 
 

@@ -17,6 +17,26 @@ updates:
       prefix-development: "chore"
       include: "scope"
 
+  # The online playground is outside the workspace: it installs the published packages itself.
+  # Its ranges move only when a release leaves them (0.2.0 for ^0.1.1).
+  - package-ecosystem: "npm"
+    directory: "/playground"
+    versioning-strategy: "increase-if-necessary"
+    schedule:
+      interval: "weekly"
+    # Our own releases need no waiting period.
+    cooldown:
+      exclude:
+        - "@solidora/*"
+    groups:
+      solidora:
+        patterns:
+          - "@solidora/*"
+    commit-message:
+      prefix: "chore"
+      prefix-development: "chore"
+      include: "scope"
+
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:

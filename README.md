@@ -1,5 +1,6 @@
 # @solidora/identifier
 
+[![Open in StackBlitz](https://developer.stackblitz.com/img/open_in_stackblitz_small.svg)](https://stackblitz.com/github/solidora/identifier-ts/tree/main/playground)
 [![CodSpeed](https://img.shields.io/endpoint?url=https://codspeed.io/badge.json)](https://app.codspeed.io/solidora/identifier-ts?utm_source=badge)
 
 ## Solid identifiers. Own identity. Better tests.

@@ -1,0 +1,15 @@
+{
+  "name": "identifier-playground",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "npm run native && npm run deterministic",
+    "native": "node native.ts",
+    "deterministic": "node deterministic.ts"
+  },
+  "dependencies": {
+    "@solidora/identifier": "^0.1.1",
+    "@solidora/time": "^0.2.0",
+    "@solidora/time-adapter-native": "^0.2.0"
+  }
+}

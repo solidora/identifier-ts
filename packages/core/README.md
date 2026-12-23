@@ -1,5 +1,6 @@
 # @solidora/identifier
 
+[![Open in StackBlitz](https://developer.stackblitz.com/img/open_in_stackblitz_small.svg)](https://stackblitz.com/github/solidora/identifier-ts/tree/main/playground)
 [![npm](https://img.shields.io/npm/v/@solidora%2Fidentifier.svg?cacheSeconds=43200)](https://npmx.dev/package/@solidora/identifier)
 [![jsr](https://img.shields.io/jsr/v/@solidora/identifier?cacheSeconds=43200)](https://jsr.io/@solidora/identifier)
 [![license](https://img.shields.io/npm/l/@solidora/identifier?cacheSeconds=43200)](https://github.com/solidora/identifier-ts/blob/main/LICENSE)

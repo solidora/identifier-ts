@@ -11,6 +11,7 @@ const arranged = createIdentifierProvider()
       .withSequence("uuid7", ["first-order", "second-order"], { whenExhausted: "cycle" })
       .withFixed("uuid4", "my-uuid4")
       .withFixed("ulid", "my-ulid")
+      .withFixed("nanoId", "my-nano-id")
       .withFixed("randomId", "my-random-id")
       .withFixed("timestampSequenceId", "my-timestamp-sequence-id"),
   )

@@ -218,12 +218,14 @@ const URL_SAFE_CODES = Uint8Array.from(URL_SAFE_ALPHABET, (character) => charact
  */
 export function nanoIdGenerator(words: IWordSource): Generator {
   const size = NANO_ID_LENGTH * (words.drawsAhead ? NANO_ID_BATCH : 1);
-  const buffer = new Uint32Array(Math.ceil(size / 4));
-  const codes = Array.from({ length: size }, () => 0);
+  // Allocated by the first id, so a provider that makes no "nanoId" stays cheap to create.
+  let buffer: Uint32Array | undefined;
+  const codes: number[] = [];
   let batch = "";
   let next = size;
   return () => {
     if (next === size) {
+      buffer ??= new Uint32Array(Math.ceil(size / 4));
       words.fill(buffer, buffer.length);
       for (let index = 0; index < size; index++) {
         codes[index] = URL_SAFE_CODES[(buffer[index >>> 2] >>> ((index & 3) << 3)) & 63];

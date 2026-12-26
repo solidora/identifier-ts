@@ -1,4 +1,5 @@
 import {
+  nanoIdGenerator,
   randomIdGenerator,
   timestampSequenceIdGenerator,
   ulidGenerator,
@@ -23,6 +24,7 @@ export function generatorsFor({ clock, words, overflow }: ISources): Generators 
   const generators: Generators = {};
   if (words) {
     generators.uuid4 = uuid4Generator(words);
+    generators.nanoId = nanoIdGenerator(words);
     generators.randomId = randomIdGenerator(words);
   }
   if (clock) {

@@ -29,6 +29,7 @@ export type {
   IRandomIdOptions,
   ITimestampClock,
   MillisecondOverflowBehavior,
+  NanoId,
   RandomId,
   RandomizedIdentifierKind,
   TimestampSequenceId,

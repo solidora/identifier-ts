@@ -4,6 +4,7 @@ import {
   type IdentifierKind,
   type IIdentifierGenerator,
   type IIdentifierProvider,
+  type NanoId,
   type RandomId,
   type TimestampSequenceId,
   type Ulid,
@@ -20,8 +21,9 @@ const bytes = countingSource();
 
 test("native shapes follow the clock", () => {
   const random = createNative().asNative().create();
-  expectTypeOf(random).toEqualTypeOf<IIdentifierProvider<"uuid4" | "randomId">>();
+  expectTypeOf(random).toEqualTypeOf<IIdentifierProvider<"uuid4" | "nanoId" | "randomId">>();
   expectTypeOf(random.generate("uuid4")).toEqualTypeOf<Uuid>();
+  expectTypeOf(random.generate("nanoId")).toEqualTypeOf<NanoId>();
   expectTypeOf(random.generate("randomId", { length: 12 })).toEqualTypeOf<RandomId>();
 
   const all = createNative()
@@ -51,7 +53,7 @@ test("driven shapes follow the sources", () => {
   const randomized = createIdentifierProvider()
     .asDrivenBy((drive) => drive.withRandomSource(bytes))
     .create();
-  expectTypeOf(randomized).toEqualTypeOf<IIdentifierProvider<"uuid4" | "randomId">>();
+  expectTypeOf(randomized).toEqualTypeOf<IIdentifierProvider<"uuid4" | "nanoId" | "randomId">>();
   const both = createIdentifierProvider()
     .asDrivenBy((drive) =>
       drive.withRandomSource(bytes).withClock(clock).withMillisecondOverflow("advance"),
@@ -95,12 +97,13 @@ test("a provider of more kinds fits a narrower need, not the other way round", (
   const random = createNative().asNative().create();
   expectTypeOf(random).not.toMatchTypeOf<IIdentifierGenerator<"uuid7">>();
   expectTypeOf(random).not.toMatchTypeOf<IIdentifierProvider<"uuid7">>();
-  expectTypeOf(all).toMatchTypeOf<IIdentifierProvider<"uuid4" | "randomId">>();
+  expectTypeOf(all).toMatchTypeOf<IIdentifierProvider<"uuid4" | "nanoId" | "randomId">>();
 });
 
 test("ids are branded strings", () => {
   expectTypeOf<Uuid>().toMatchTypeOf<string>();
   expectTypeOf<string>().not.toMatchTypeOf<Uuid>();
   expectTypeOf<Ulid>().not.toMatchTypeOf<Uuid>();
+  expectTypeOf<RandomId>().not.toMatchTypeOf<NanoId>();
   expectTypeOf<RandomId>().not.toMatchTypeOf<TimestampSequenceId>();
 });

@@ -47,6 +47,7 @@ const randomCases = (provider: IIdentifierGenerator): Case[] => [
   ["uuid4", () => provider.generate("uuid4")],
   ["uuid7", () => provider.generate("uuid7")],
   ["ulid", () => provider.generate("ulid")],
+  ["nanoId", () => provider.generate("nanoId")],
   ["randomId", () => provider.generate("randomId")],
 ];
 

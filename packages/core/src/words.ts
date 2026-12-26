@@ -3,6 +3,8 @@ import type { IRandomManyNumberGenerator } from "@solidora/random";
 
 /** Where generators take their random 32-bit words from. */
 export interface IWordSource {
+  /** Whether words may be drawn ahead of the ids that use them: never from a caller's source. */
+  readonly drawsAhead: boolean;
   /** Writes `count` random 32-bit words into `target` from index 0. */
   fill(target: Uint32Array, count: number): void;
 }
@@ -21,6 +23,7 @@ export function pooledWords(random: IRandomManyNumberGenerator): IWordSource {
   let pool: number[] = [];
   let next = 0;
   return {
+    drawsAhead: true,
     fill(target, count) {
       for (let index = 0; index < count; index++) {
         if (next === pool.length) {
@@ -40,6 +43,7 @@ export function pooledWords(random: IRandomManyNumberGenerator): IWordSource {
  */
 export function exactWords(source: IRandomByteGenerator): IWordSource {
   return {
+    drawsAhead: false,
     fill(target, count) {
       const bytes = generateExactly(source, count * 4);
       for (let index = 0, offset = 0; index < count; index++, offset += 4) {

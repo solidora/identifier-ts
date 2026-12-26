@@ -1,5 +1,5 @@
 /**
- * Native identifier providers: UUID v7 and v4, ULID, random string ids and timestamp sequence
+ * Native identifier providers: UUID v7 and v4, ULID, Nano ID, random string ids and timestamp sequence
  * ids, from `crypto.getRandomValues` and the clock you inject, through
  * `createIdentifierProvider().asNative(...)`.
  * @module
@@ -20,6 +20,7 @@ export type {
   IRandomIdOptions,
   ITimestampClock,
   MillisecondOverflowBehavior,
+  NanoId,
   RandomId,
   RandomizedIdentifierKind,
   TimestampSequenceId,

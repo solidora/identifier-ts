@@ -65,23 +65,25 @@ One method generates every kind: `generate(kind, ...options)`. Code that needs o
 | `"uuid7"`               | `0190a6e2-8c3b-7a51-9f2e-3c4d5e6f7a80` | yes      | clock + random |
 | `"uuid4"`               | `6f1c2d3e-4b5a-4c7d-8e9f-0a1b2c3d4e5f` | no       | random         |
 | `"ulid"`                | `01HZX3Q8K4M2N7P9R5T6V8W0YZ`           | yes      | clock + random |
-| `"randomId"`            | `V1StGXR8_Z5jdHi6B-myT`                | no       | random         |
+| `"nanoId"`              | `V1StGXR8_Z5jdHi6B-myT`                | no       | random         |
+| `"randomId"`            | `k3v9x0q7`                             | no       | random         |
 | `"timestampSequenceId"` | `0001734815980000-0000000000000000`    | yes      | clock          |
 
 - `"uuid7"` and `"uuid4"` follow RFC 9562, lowercase. A `"uuid7"` reveals its creation time to the millisecond: prefer `"uuid4"` for ids shown publicly.
 - `"ulid"` is 48-bit milliseconds and 80 random bits in 26 Crockford base32 characters.
+- `"nanoId"` is a [Nano ID](https://github.com/ai/nanoid): always 21 characters from the 64 URL-safe `A-Za-z0-9_-`, 126 random bits. For another length or alphabet, use `"randomId"`.
 - `"randomId"` takes `{ length, alphabet }`: 21 characters from the 64 URL-safe `A-Za-z0-9_-` by default, each character equally likely.
 - `"timestampSequenceId"` is milliseconds and a counter within that millisecond, both zero-padded to 16 digits so string order is creation order. It is unique within one provider only.
 
-Ids are branded strings (`Uuid`, `Ulid`, `RandomId`, `TimestampSequenceId`): they work anywhere a string does, and the compiler keeps a `Ulid` out of a `Uuid` slot.
+Ids are branded strings (`Uuid`, `Ulid`, `NanoId`, `RandomId`, `TimestampSequenceId`): they work anywhere a string does, and the compiler keeps a `Ulid` out of a `Uuid` slot.
 
 The kinds a provider offers follow the sources its builder got. Asking for another kind is a compile error, and a `TypeError` at runtime.
 
-| Sources        | Kinds                   |
-| -------------- | ----------------------- |
-| clock only     | `"timestampSequenceId"` |
-| random only    | `"uuid4"`, `"randomId"` |
-| clock + random | every kind              |
+| Sources        | Kinds                               |
+| -------------- | ----------------------------------- |
+| clock only     | `"timestampSequenceId"`             |
+| random only    | `"uuid4"`, `"nanoId"`, `"randomId"` |
+| clock + random | every kind                          |
 
 ## Ordering
 
@@ -92,7 +94,7 @@ From one provider, `"uuid7"`, `"ulid"` and `"timestampSequenceId"` ids always so
 `createIdentifierProvider().asNative()` draws every random bit from `crypto.getRandomValues`, through `@solidora/random`'s `cryptoRandomSource`, as RFC 9562 asks: there is no way to give it weaker randomness. The clock is yours to inject: any `{ timestampNow(): number }`, such as a `@solidora/time` provider's `clock`.
 
 ```ts
-createIdentifierProvider().asNative().create(); // "uuid4" and "randomId"
+createIdentifierProvider().asNative().create(); // "uuid4", "nanoId" and "randomId"
 
 createIdentifierProvider()
   .asNative((native) => native.withClock(clock).withMillisecondOverflow("throw"))
@@ -121,7 +123,7 @@ A sequence returns each id once, in order. Its `whenExhausted` option says what 
 
 ### Driven
 
-`asDrivenBy((drive) => drive.withClock(clock).withRandomSource(bytes))` runs the native algorithms on a clock and a byte source you control, so the same inputs give the same ids on every run. `bytes` is any `{ generateBytes({ length }) }`, the same type random's and cryptography's `drive.withSource()` take. Each id reads its 32-bit words (little-endian) in one call: 4 for `"uuid4"`, 3 for `"uuid7"` and `"ulid"`, one per character for `"randomId"` (a few more for an alphabet whose size is not a power of two).
+`asDrivenBy((drive) => drive.withClock(clock).withRandomSource(bytes))` runs the native algorithms on a clock and a byte source you control, so the same inputs give the same ids on every run. `bytes` is any `{ generateBytes({ length }) }`, the same type random's and cryptography's `drive.withSource()` take. Each id reads its 32-bit words (little-endian) in one call: 4 for `"uuid4"`, 3 for `"uuid7"` and `"ulid"`, 6 for `"nanoId"`, one per character for `"randomId"` (a few more for an alphabet whose size is not a power of two).
 
 With a `@solidora/time` manual clock, a test moves time itself:
 

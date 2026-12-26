@@ -10,6 +10,9 @@ export type Uuid = Branded<"Uuid">;
 /** A ULID: 26 uppercase Crockford base32 characters, e.g. `01HZX3Q8K4M2N7P9R5T6V8W0YZ`. */
 export type Ulid = Branded<"Ulid">;
 
+/** A Nano ID: 21 characters from `A-Z`, `a-z`, `0-9`, `_` and `-`, e.g. `V1StGXR8_Z5jdHi6B-myT`. */
+export type NanoId = Branded<"NanoId">;
+
 /** A random string id: `length` characters drawn from `alphabet`. */
 export type RandomId = Branded<"RandomId">;
 
@@ -39,6 +42,11 @@ export interface IdentifierKinds {
   uuid4: { id: Uuid; options: [] };
   /** ULID: milliseconds and 80 random bits in 26 characters, sortable. */
   ulid: { id: Ulid; options: [] };
+  /**
+   * Nano ID: 21 URL-safe characters, 126 random bits, not sortable, reveals nothing. For another
+   * length or alphabet, use `"randomId"`.
+   */
+  nanoId: { id: NanoId; options: [] };
   /** A random string id, 21 URL-safe characters by default. */
   randomId: { id: RandomId; options: [options?: IRandomIdOptions] };
   /** Milliseconds and a counter: sortable, readable, unique within one provider only. */
@@ -52,7 +60,7 @@ export type IdentifierKind = keyof IdentifierKinds;
 export type ClockedIdentifierKind = "timestampSequenceId";
 
 /** The kinds that need randomness only. */
-export type RandomizedIdentifierKind = "uuid4" | "randomId";
+export type RandomizedIdentifierKind = "uuid4" | "nanoId" | "randomId";
 
 /**
  * Generates identifiers of the kinds `TKind`: the narrow role code depends on, e.g.

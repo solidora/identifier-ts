@@ -77,7 +77,7 @@ describe("builder errors", () => {
   });
 
   test("an unknown kind", () => {
-    const kinds = '"uuid7", "uuid4", "ulid", "randomId" and "timestampSequenceId"';
+    const kinds = '"uuid7", "uuid4", "ulid", "nanoId", "randomId" and "timestampSequenceId"';
     expect(
       asArranged((arrange: { withFixed(k: string, id: string): unknown }) =>
         arrange.withFixed("uuid1", "x"),

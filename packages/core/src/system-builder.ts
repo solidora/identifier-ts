@@ -20,7 +20,7 @@ declare const nativeState: unique symbol;
 
 /**
  * `asNative()`'s options, before `withClock()`: randomness is always `crypto.getRandomValues`,
- * so `"uuid4"` and `"randomId"` are offered.
+ * so `"uuid4"`, `"nanoId"` and `"randomId"` are offered.
  */
 export interface INativeIdentifierOptions {
   /** Type-only mark: never set at runtime. */
@@ -61,7 +61,7 @@ export interface INativeIdentifierProviderBuilder<TKind extends IdentifierKind> 
 /** Starts building a native identifier provider: pick the mode first. */
 export interface IIdentifierProviderBuilder {
   /**
-   * Generates from `crypto.getRandomValues`, with no clock: `"uuid4"` and `"randomId"`.
+   * Generates from `crypto.getRandomValues`, with no clock: `"uuid4"`, `"nanoId"` and `"randomId"`.
    */
   asNative(): INativeIdentifierProviderBuilder<RandomizedIdentifierKind>;
   /**
@@ -74,7 +74,7 @@ export interface IIdentifierProviderBuilder {
     configure: (native: INativeIdentifierOptions) => IClockedNativeIdentifierOptions,
   ): INativeIdentifierProviderBuilder<IdentifierKind>;
   /**
-   * Generates from `crypto.getRandomValues`, with no clock: `"uuid4"` and `"randomId"`.
+   * Generates from `crypto.getRandomValues`, with no clock: `"uuid4"`, `"nanoId"` and `"randomId"`.
    * @throws {TypeError} If `configure` is not a function, or returns something other than the
    * options it was given.
    */
@@ -135,7 +135,7 @@ class IdentifierProviderBuilder {
 }
 
 /**
- * Starts building a native identifier provider: `asNative()` generates `"uuid4"` and
+ * Starts building a native identifier provider: `asNative()` generates `"uuid4"`, `"nanoId"` and
  * `"randomId"` from `crypto.getRandomValues`, `asNative((native) => native.withClock(clock))`
  * every kind.
  */

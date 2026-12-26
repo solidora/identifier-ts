@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.2](https://github.com/solidora/identifier-ts/compare/identifier-v0.1.1...identifier-v0.1.2) (2026-12-26)
+
+
+### Features
+
+* **core:** add the "nanoId" kind ([#17](https://github.com/solidora/identifier-ts/issues/17)) ([e675219](https://github.com/solidora/identifier-ts/commit/e675219abc57635c0c2c5e508736d16e9c61b461))
+
 ## [0.1.1](https://github.com/solidora/identifier-ts/compare/identifier-v0.1.0...identifier-v0.1.1) (2026-12-22)
 
 

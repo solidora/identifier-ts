@@ -1,6 +1,6 @@
 {
   "name": "@solidora/identifier",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "imports": {
     "@solidora/core": "jsr:@solidora/core@^0.2.0",
     "@solidora/random": "jsr:@solidora/random@^0.3.0"

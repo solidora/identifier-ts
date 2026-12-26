@@ -6,6 +6,7 @@ export const identifierKinds: readonly IdentifierKind[] = Object.freeze([
   "uuid7",
   "uuid4",
   "ulid",
+  "nanoId",
   "randomId",
   "timestampSequenceId",
 ]);

@@ -15,6 +15,13 @@ describe("without a clock", () => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 
+  test("nanoId ids are 21 URL-safe characters, all different across batches", () => {
+    const ids = Array.from({ length: 2000 }, () => provider.generate("nanoId"));
+    for (const id of ids) expect(id).toMatch(/^[\w-]{21}$/);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(new Set(ids.join("")).size).toBe(64);
+  });
+
   test("randomId ids default to 21 URL-safe characters", () => {
     const ids = Array.from({ length: 2000 }, () => provider.generate("randomId"));
     for (const id of ids) expect(id).toMatch(/^[\w-]{21}$/);
@@ -44,7 +51,7 @@ describe("without a clock", () => {
       .create();
     expect(same.generate("uuid4")).toMatch(UUID4);
     expect(() => (same.generate as (kind: string) => string)("uuid7")).toThrow(
-      new TypeError('This provider offers "uuid4" and "randomId", not "uuid7"'),
+      new TypeError('This provider offers "uuid4", "nanoId" and "randomId", not "uuid7"'),
     );
   });
 });
@@ -147,10 +154,10 @@ describe("builder errors", () => {
       kind: unknown,
     ) => string;
     expect(() => generate("toString")).toThrow(
-      new TypeError('This provider offers "uuid4" and "randomId", not "toString"'),
+      new TypeError('This provider offers "uuid4", "nanoId" and "randomId", not "toString"'),
     );
     expect(() => generate(7)).toThrow(
-      new TypeError('This provider offers "uuid4" and "randomId", not 7'),
+      new TypeError('This provider offers "uuid4", "nanoId" and "randomId", not 7'),
     );
   });
 

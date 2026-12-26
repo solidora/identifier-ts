@@ -204,8 +204,40 @@ export function timestampSequenceIdGenerator(clock: ITimestampClock): Generator 
   };
 }
 
+/** The alphabet of a `"nanoId"`, and the default one of a `"randomId"`. */
+const URL_SAFE_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-";
+const NANO_ID_LENGTH = 21;
+/** How many ids a batch makes when words may be drawn ahead: 48 use every byte of 252 words. */
+const NANO_ID_BATCH = 48;
+
+const URL_SAFE_CODES = Uint8Array.from(URL_SAFE_ALPHABET, (character) => character.charCodeAt(0));
+
+/**
+ * `"nanoId"`: one byte per character, `byte & 63`, 4 per word from the lowest byte up. An id alone
+ * takes 6 words; a source that may be drawn ahead makes 48 ids from 252 words at once.
+ */
+export function nanoIdGenerator(words: IWordSource): Generator {
+  const size = NANO_ID_LENGTH * (words.drawsAhead ? NANO_ID_BATCH : 1);
+  const buffer = new Uint32Array(Math.ceil(size / 4));
+  const codes = Array.from({ length: size }, () => 0);
+  let batch = "";
+  let next = size;
+  return () => {
+    if (next === size) {
+      words.fill(buffer, buffer.length);
+      for (let index = 0; index < size; index++) {
+        codes[index] = URL_SAFE_CODES[(buffer[index >>> 2] >>> ((index & 3) << 3)) & 63];
+      }
+      batch = String.fromCharCode(...codes);
+      next = 0;
+    }
+    const start = next;
+    next += NANO_ID_LENGTH;
+    return batch.slice(start, next);
+  };
+}
+
 const DEFAULT_LENGTH = 21;
-const DEFAULT_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-";
 
 /** An alphabet ready to draw from: its characters, and the words a draw keeps. */
 interface IAlphabet {
@@ -225,7 +257,7 @@ function parseAlphabet(alphabet: string): IAlphabet {
   return { characters, limit: TWO_POW_32 - (TWO_POW_32 % characters.length) };
 }
 
-const defaultAlphabet = parseAlphabet(DEFAULT_ALPHABET);
+const defaultAlphabet = parseAlphabet(URL_SAFE_ALPHABET);
 
 /**
  * Validates `"randomId"` options.
@@ -273,7 +305,7 @@ function readAlphabet(alphabet: unknown, parse: (alphabet: string) => IAlphabet)
  * again, so only an alphabet whose size is not a power of two ever reads more words.
  */
 export function randomIdGenerator(words: IWordSource): Generator {
-  let lastAlphabet = DEFAULT_ALPHABET;
+  let lastAlphabet = URL_SAFE_ALPHABET;
   let lastParsed = defaultAlphabet;
   const cachedParse = (alphabet: string): IAlphabet => {
     if (alphabet !== lastAlphabet) {

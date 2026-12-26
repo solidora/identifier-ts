@@ -33,6 +33,13 @@ describe("golden values", () => {
     expect(ulidBits("01JFNHE6F0NF6H4D2PF2DBSQQG")).toBe(expected);
   });
 
+  test("nanoId maps one byte per character, from the lowest byte of 6 words", () => {
+    const bytes = [0, 25, 26, 51, 52, 61, 62, 63, 64, 127, 128, 255, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+    const { provider, source } = driven([[...bytes, 10, 11, 12]]);
+    expect(provider.generate("nanoId")).toBe("AZaz09_-A-A-BCDEFGHIJ");
+    expect(source.lengths).toEqual([24]);
+  });
+
   test("randomId maps one word per character of a power-of-two alphabet", () => {
     const { provider } = driven([bytesOf(0, 1, 63, 64, 65)]);
     expect(provider.generate("randomId", { length: 5 })).toBe("AB-AB");
@@ -61,9 +68,11 @@ describe("words", () => {
     provider.generate("uuid7");
     provider.generate("uuid4");
     provider.generate("ulid");
+    provider.generate("nanoId");
+    provider.generate("nanoId");
     provider.generate("randomId");
     provider.generate("randomId", { length: 3 });
-    expect(source.lengths).toEqual([12, 16, 12, 84, 12]);
+    expect(source.lengths).toEqual([12, 16, 12, 24, 24, 84, 12]);
   });
 
   test("the same clock and bytes give the same ids", () => {
@@ -200,13 +209,13 @@ describe("kinds follow the sources", () => {
     );
   });
 
-  test("a random source alone offers uuid4 and randomId", () => {
+  test("a random source alone offers uuid4, nanoId and randomId", () => {
     const provider = createIdentifierProvider()
       .asDrivenBy((drive) => drive.withRandomSource(countingSource()))
       .create();
     expect(provider.generate("uuid4")).toMatch(/^[0-9a-f-]{36}$/);
     expect(() => (provider.generate as (kind: string) => string)("uuid7")).toThrow(
-      new TypeError('This provider offers "uuid4" and "randomId", not "uuid7"'),
+      new TypeError('This provider offers "uuid4", "nanoId" and "randomId", not "uuid7"'),
     );
   });
 });

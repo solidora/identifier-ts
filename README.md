@@ -14,7 +14,7 @@
   </a>
 </p>
 
-Injectable identifiers for TypeScript and JavaScript: UUID v7 and v4, ULID, random string ids and timestamp sequence ids, through an `IIdentifierProvider`.  
+Injectable identifiers for TypeScript and JavaScript: UUID v7 and v4, ULID, Nano ID, random string ids and timestamp sequence ids, through an `IIdentifierProvider`.  
 Swap in a deterministic provider when tests need the same ids every run.
 
 **`@solidora/identifier` is still in a PRE-MAJOR version and subject to BREAKING CHANGES!**

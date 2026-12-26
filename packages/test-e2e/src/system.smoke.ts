@@ -16,9 +16,10 @@ export const done: Promise<void> = scenario({
     check(ids.join() === ids.toSorted().join(), "uuid7 order");
     check(new Set(ids).size === ids.length, "uuid7 unique");
   },
-  "uuid4, ulid, randomId and timestampSequenceId ids are valid": () => {
+  "uuid4, ulid, nanoId, randomId and timestampSequenceId ids are valid": () => {
     check(UUID4.test(provider.generate("uuid4")), "uuid4 format");
     check(ULID.test(provider.generate("ulid")), "ulid format");
+    check(/^[\w-]{21}$/.test(provider.generate("nanoId")), "nanoId format");
     check(/^[\w-]{21}$/.test(provider.generate("randomId")), "randomId format");
     check(/^\d{16}-\d{16}$/.test(provider.generate("timestampSequenceId")), "sequence format");
   },

@@ -9,11 +9,33 @@
   <a href="https://solidora.github.io"><img alt="Solidora" src="https://solidora.github.io/solidora-mark.svg" height="128"></a>
 </p>
 
-`@solidora/identifier` makes identifiers an injectable dependency. Code that needs an id receives a provider instead of calling `crypto.randomUUID()` directly. Secure randomness and your clock in production. Deterministic in tests: declared ids, or ids driven by a clock and bytes you control.
+## Solid identifiers. Own identity. Better tests.
 
-ESM and CommonJS, tree-shakable, for Node, browsers, Deno, Bun and Workers.
+`@solidora/identifier` is a plain and DI-friendly object that replaces direct calls to `crypto.randomUUID()` or to an id library: generate UUIDs, ULIDs, Nano IDs and more.
+
+Secure randomness and your clock in production, fully deterministic in tests.  
+ESM and CommonJS, for Node, browsers, Deno, Bun and Workers.
 
 **`@solidora/identifier` is still in a PRE-MAJOR version and subject to BREAKING CHANGES; use it with caution!**
+
+## Philosophy
+
+`@solidora/identifier` makes identifiers an explicit, injectable dependency: a single object that generates every kind of id, swappable per call site.
+
+Ids are scoped per call site and never leak into unrelated code, making tests deterministic by design. In a test, an id is the one your test declared, and only for the code that received the provider. No global patch, no restore or cleanup step.
+
+Your code says what it needs (a `"uuid7"`) instead of how to compute it, and a test compares the whole result instead of ignoring its id.
+
+## Features
+
+- **Several modes**: native, arranged (ids you declare), and driven by a clock and bytes - same API for production and tests.
+- **Six kinds of ids**: `"uuid7"`, `"uuid4"`, `"ulid"`, `"nanoId"`, `"randomId"` and `"timestampSequenceId"`.
+- **Always sorted**: the kinds based on time sort in creation order within a provider, even when the clock goes back.
+- **Secure by design**: native ids draw every random bit from `crypto.getRandomValues()`, with no weaker option.
+- **Your clock**: use a [`@solidora/time`](https://npmx.dev/package/@solidora/time) one, or any `{ timestampNow(): number }`.
+- **Typed ids**: the compiler keeps a `Ulid` out of a `Uuid` slot, and both work anywhere a string does.
+- **Narrow interfaces**: code can ask for only what it uses, such as `IIdentifierGenerator<"uuid7">`.
+- **Tree-shakable**: no deterministic identifier providers bundled when not imported.
 
 ## Install
 
@@ -25,40 +47,107 @@ npm install @solidora/identifier
 deno add jsr:@solidora/identifier
 ```
 
-## Quick start
+## Usage
 
-```ts
+```typescript
+// PROD: import the default production identifier provider
 import { createIdentifierProvider, type IIdentifierGenerator } from "@solidora/identifier";
-import { createTimeProvider } from "@solidora/time";
-import { adapter } from "@solidora/time-adapter-native";
 
-function createOrder(identifiers: IIdentifierGenerator<"uuid7">, item: string) {
-  return { id: identifiers.generate("uuid7"), item };
+class OrderService {
+  constructor(private readonly identifiers: IIdentifierGenerator<"uuid7">) {}
+
+  createOrder(item: string) {
+    return { id: this.identifiers.generate("uuid7"), item };
+  }
 }
 
-const time = createTimeProvider(adapter).asNative().create();
+// create a production identifier provider
 const identifiers = createIdentifierProvider()
-  .asNative((native) => native.withClock(time.clock))
+  .asNative((native) => native.withClock({ timestampNow: () => Date.now() }))
   .create();
-createOrder(identifiers, "book");
+new OrderService(identifiers).createOrder("book");
 ```
 
-The clock is any `{ timestampNow(): number }`: a [`@solidora/time`](https://npmx.dev/package/@solidora/time) provider's `clock`, as here, or `{ timestampNow: () => Date.now() }`.
-
-In tests, declare the ids:
-
-```ts
+```typescript
+// TEST: import the deterministic identifier provider
 import { createIdentifierProvider } from "@solidora/identifier/deterministic";
 
-const identifiers = createIdentifierProvider()
-  .asArranged((arrange) => arrange.withFixed("uuid7", "0190a6e2-8c3b-7a51-9f2e-3c4d5e6f7a80"))
-  .create();
-expect(createOrder(identifiers, "book").id).toBe("0190a6e2-8c3b-7a51-9f2e-3c4d5e6f7a80");
+it("gives the order an id", () => {
+  const id = "0190a6e2-8c3b-7a51-9f2e-3c4d5e6f7a80";
+  // create a deterministic identifier provider
+  const identifiers = createIdentifierProvider()
+    .asArranged((arrange) => arrange.withFixed("uuid7", id))
+    .create();
+
+  expect(new OrderService(identifiers).createOrder("book")).toEqual({ id, item: "book" });
+});
 ```
 
-## Kinds
+Similar idea with time involved: driven by a manual clock of [`@solidora/time`](https://npmx.dev/package/@solidora/time), ids follow the time that the test sets.
 
-One method generates every kind: `generate(kind, ...options)`. Code that needs one kind asks for the narrow role, e.g. `IIdentifierGenerator<"uuid7">`; `IIdentifierProvider` is the whole provider, today the same as the generator.
+```typescript
+// TEST: the test moves the clock, and the ids follow
+import { createIdentifierProvider } from "@solidora/identifier/deterministic";
+import { createTimeProvider } from "@solidora/time/deterministic";
+import { adapter } from "@solidora/time-adapter-native";
+
+it("generates ids in creation order", () => {
+  using time = createTimeProvider(adapter)
+    .asManual((manual) => manual.withInitialTime("2026-01-01T00:00Z"))
+    .create();
+  const identifiers = createIdentifierProvider()
+    .asDrivenBy((drive) => drive.withClock(time.clock))
+    .create();
+
+  expect(identifiers.generate("timestampSequenceId")).toBe("0001767225600000-0000000000000000");
+  expect(identifiers.generate("timestampSequenceId")).toBe("0001767225600000-0000000000000001");
+  time.clock.moveBy({ seconds: 1 });
+  expect(identifiers.generate("timestampSequenceId")).toBe("0001767225601000-0000000000000000");
+});
+```
+
+## Identifier modes
+
+| Mode                     | Behavior                                          | Typical use                            | Note                                            |
+| ------------------------ | ------------------------------------------------- | -------------------------------------- | ----------------------------------------------- |
+| Native                   | `crypto.getRandomValues()` and the clock you give | Production                             | Kinds based on time need a clock                |
+| Arranged, fixed          | Always the id you declared                        | Tests of a single id                   | Any string is accepted                          |
+| Arranged, sequence       | Returns the ids you declared, in order            | Tests of several ids                   | Throws once every id was returned               |
+| Driven by a clock, bytes | Runs the native algorithms on what you give       | Tests over many ids, or as time passes | As guessable as the bytes: never for production |
+
+```typescript
+// from "@solidora/identifier"
+createIdentifierProvider().asNative().create(); // "uuid4", "nanoId" and "randomId"
+createIdentifierProvider()
+  .asNative((native) => native.withClock(clock))
+  .create(); // every kind
+
+// from "@solidora/identifier/deterministic"
+createIdentifierProvider()
+  .asArranged((arrange) => arrange.withFixed("ulid", "01HZX3Q8K4M2N7P9R5T6V8W0YZ"))
+  .create();
+createIdentifierProvider()
+  .asArranged((arrange) =>
+    arrange.withSequence("uuid7", [first, second], { whenExhausted: "cycle" }),
+  )
+  .create();
+createIdentifierProvider()
+  .asDrivenBy((drive) => drive.withClock(clock).withRandomSource(bytes))
+  .create();
+```
+
+`whenExhausted` says what a sequence does once every id was returned: `"throw"` (the default) throws a `RangeError`, `"cycle"` starts over from the first id, `"repeatLast"` keeps returning the last one.
+
+A provider offers only the kinds it can generate: asking for another one doesn't compile.
+
+## Baseline API
+
+Every identifier provider has one method, `generate`, which takes the kind of id:
+
+```typescript
+identifiers.generate("uuid7");
+identifiers.generate("randomId", { length: 8, alphabet: "0123456789abcdef" });
+```
 
 | Kind                    | Example                                | Sortable | Needs          |
 | ----------------------- | -------------------------------------- | -------- | -------------- |
@@ -69,88 +158,22 @@ One method generates every kind: `generate(kind, ...options)`. Code that needs o
 | `"randomId"`            | `k3v9x0q7`                             | no       | random         |
 | `"timestampSequenceId"` | `0001734815980000-0000000000000000`    | yes      | clock          |
 
-- `"uuid7"` and `"uuid4"` follow RFC 9562, lowercase. A `"uuid7"` reveals its creation time to the millisecond: prefer `"uuid4"` for ids shown publicly.
-- `"ulid"` is 48-bit milliseconds and 80 random bits in 26 Crockford base32 characters.
-- `"nanoId"` is a [Nano ID](https://github.com/ai/nanoid): always 21 characters from the 64 URL-safe `A-Za-z0-9_-`, 126 random bits. For another length or alphabet, use `"randomId"`.
-- `"randomId"` takes `{ length, alphabet }`: 21 characters from the 64 URL-safe `A-Za-z0-9_-` by default, each character equally likely.
-- `"timestampSequenceId"` is milliseconds and a counter within that millisecond, both zero-padded to 16 digits so string order is creation order. It is unique within one provider only.
+A `"uuid7"` or a `"ulid"` reveals when it was created: prefer `"uuid4"` for ids shown publicly.
 
-Ids are branded strings (`Uuid`, `Ulid`, `NanoId`, `RandomId`, `TimestampSequenceId`): they work anywhere a string does, and the compiler keeps a `Ulid` out of a `Uuid` slot.
-
-The kinds a provider offers follow the sources its builder got. Asking for another kind is a compile error, and a `TypeError` at runtime.
-
-| Sources        | Kinds                               |
-| -------------- | ----------------------------------- |
-| clock only     | `"timestampSequenceId"`             |
-| random only    | `"uuid4"`, `"nanoId"`, `"randomId"` |
-| clock + random | every kind                          |
-
-## Ordering
-
-From one provider, `"uuid7"`, `"ulid"` and `"timestampSequenceId"` ids always sort in creation order, even when the clock goes back: the last millisecond is kept. Within one millisecond, the random part of a `"uuid7"` or `"ulid"` grows by a random step, so ids stay sorted and hard to guess; about 2^42 `"uuid7"` or 2^48 `"ulid"` ids fit in one millisecond on average. Past that, `withMillisecondOverflow("advance")` (the default) moves to the next millisecond, as RFC 9562 allows, and `withMillisecondOverflow("throw")` throws a `RangeError`.
-
-## Native provider
-
-`createIdentifierProvider().asNative()` draws every random bit from `crypto.getRandomValues`, through `@solidora/random`'s `cryptoRandomSource`, as RFC 9562 asks: there is no way to give it weaker randomness. The clock is yours to inject: any `{ timestampNow(): number }`, such as a `@solidora/time` provider's `clock`.
-
-```ts
-createIdentifierProvider().asNative().create(); // "uuid4", "nanoId" and "randomId"
-
-createIdentifierProvider()
-  .asNative((native) => native.withClock(clock).withMillisecondOverflow("throw"))
-  .create(); // every kind
-```
-
-## Deterministic providers
-
-`@solidora/identifier/deterministic` offers two modes.
-
-### Arranged
-
-`asArranged((arrange) => …)` returns the ids you declare, per kind, taken as is with no format check, so a test can use any string. Only the declared kinds are offered.
-
-```ts
-createIdentifierProvider()
-  .asArranged((arrange) =>
-    arrange
-      .withSequence("uuid7", [first, second], { whenExhausted: "cycle" }) // first, second, first, …
-      .withFixed("ulid", "01HZX3Q8K4M2N7P9R5T6V8W0YZ"),
-  )
-  .create(); // IIdentifierProvider<"uuid7" | "ulid">
-```
-
-A sequence returns each id once, in order. Its `whenExhausted` option says what happens next: `"throw"` a `RangeError` (the default), `"cycle"` back to the first id, or `"repeatLast"` id forever. `withFixed` is a one-id sequence that repeats.
-
-### Driven
-
-`asDrivenBy((drive) => drive.withClock(clock).withRandomSource(bytes))` runs the native algorithms on a clock and a byte source you control, so the same inputs give the same ids on every run. `bytes` is any `{ generateBytes({ length }) }`, the same type random's and cryptography's `drive.withSource()` take. Each id reads its 32-bit words (little-endian) in one call: 4 for `"uuid4"`, 3 for `"uuid7"` and `"ulid"`, 6 for `"nanoId"`, one per character for `"randomId"` (a few more for an alphabet whose size is not a power of two).
-
-With a `@solidora/time` manual clock, a test moves time itself:
-
-```ts
-import { createIdentifierProvider } from "@solidora/identifier/deterministic";
-import { createTimeProvider } from "@solidora/time/deterministic";
-import { adapter } from "@solidora/time-adapter-native";
-
-using time = createTimeProvider(adapter)
-  .asManual((manual) => manual.withInitialTime("2026-01-01T00:00Z"))
-  .create();
-const identifiers = createIdentifierProvider()
-  .asDrivenBy((drive) => drive.withClock(time.clock))
-  .create();
-
-identifiers.generate("timestampSequenceId"); // "0001767225600000-0000000000000000"
-identifiers.generate("timestampSequenceId"); // "0001767225600000-0000000000000001"
-time.clock.moveBy({ seconds: 1 });
-identifiers.generate("timestampSequenceId"); // "0001767225601000-0000000000000000"
-```
-
-Ids are only as unguessable as the byte source: never use a deterministic provider in production.
+A `"timestampSequenceId"` is unique within one provider only.
 
 ## Errors
 
-- `TypeError`: a wrong argument, a kind the provider doesn't offer, or a byte source returning other bytes than asked for.
-- `RangeError`: an invalid `randomId` option, a clock returning no valid timestamp, a used-up sequence (with `whenExhausted: "throw"`), or a millisecond overflow with `withMillisecondOverflow("throw")`.
+- `TypeError`: a wrong argument, or a kind the provider doesn't offer.
+- `RangeError`: a wrong `"randomId"` option, a clock that returns no valid timestamp, or a used-up sequence.
+
+## Learn more
+
+- [Guide](https://solidora.github.io/typescript/identifier/) - Read the guide
+- [API](https://solidora.github.io/typescript/identifier/api/) - Browse the library API
+- [CONTRIBUTING.md](https://github.com/solidora/.github/blob/main/CONTRIBUTING.md) - reporting bugs/features, workflow, releases (shared by every solidora repository).
+- [DEVELOPMENT.md](https://github.com/solidora/identifier-ts/blob/main/DEVELOPMENT.md) - development setup and commands for this repository.
+- [CHANGELOG.md](https://github.com/solidora/identifier-ts/blob/main/packages/core/CHANGELOG.md) - changes log.
 
 ## Compatibility
 

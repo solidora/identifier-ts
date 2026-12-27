@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.3](https://github.com/solidora/identifier-ts/compare/identifier-v0.1.2...identifier-v0.1.3) (2026-12-27)
+
+
+### Bug Fixes
+
+* **core:** ignore options changed after asNative()'s or asDrivenBy()'s callback ([#22](https://github.com/solidora/identifier-ts/issues/22)) ([f6edf33](https://github.com/solidora/identifier-ts/commit/f6edf33d933f892591ea8d2c5e4b4b7dddb4b3d4))
+
 ## [0.1.2](https://github.com/solidora/identifier-ts/compare/identifier-v0.1.1...identifier-v0.1.2) (2026-12-26)
 
 

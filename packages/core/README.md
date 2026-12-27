@@ -33,7 +33,8 @@ Your code says what it needs (a `"uuid7"`) instead of how to compute it, and a t
 - **Always sorted**: the kinds based on time sort in creation order within a provider, even when the clock goes back.
 - **Secure by design**: native ids draw every random bit from `crypto.getRandomValues()`, with no weaker option.
 - **Your clock**: use a [`@solidora/time`](https://npmx.dev/package/@solidora/time) one, or any `{ timestampNow(): number }`.
-- **Typed ids**: the compiler keeps a `Ulid` out of a `Uuid` slot, and both work anywhere a string does.
+- **Your randomness**: in tests, drive the ids with the bytes of any `{ generateBytes({ length }): Uint8Array }`.
+- **Typed ids**: the compiler keeps each id type in its own slot, and all work anywhere a string does.
 - **Narrow interfaces**: code can ask for only what it uses, such as `IIdentifierGenerator<"uuid7">`.
 - **Tree-shakable**: no deterministic identifier providers bundled when not imported.
 

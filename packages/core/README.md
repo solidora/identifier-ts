@@ -16,7 +16,7 @@
 Secure randomness and your clock in production, fully deterministic in tests.  
 ESM and CommonJS, for Node, browsers, Deno, Bun and Workers.
 
-**`@solidora/identifier` is still in a PRE-MAJOR version and subject to BREAKING CHANGES; use it with caution!**
+**`@solidora/identifier` is still in a PRE-MAJOR version and subject to BREAKING CHANGES!**
 
 ## Philosophy
 

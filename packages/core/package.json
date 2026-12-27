@@ -1,6 +1,6 @@
 {
   "name": "@solidora/identifier",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "private": false,
   "description": "Solid identifiers. Own identity. Better tests.",
   "keywords": [

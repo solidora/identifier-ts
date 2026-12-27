@@ -196,16 +196,24 @@ class DrivenIdentifierOptions {
 }
 
 class DrivenIdentifierProviderBuilder {
-  readonly #options: DrivenIdentifierOptions;
+  readonly #clock: ITimestampClock | undefined;
+  readonly #source: IRandomByteGenerator | undefined;
+  readonly #overflow: MillisecondOverflowBehavior;
 
-  constructor(options: DrivenIdentifierOptions) {
-    this.#options = options;
+  constructor({ clock, source, overflow }: DrivenIdentifierOptions) {
+    this.#clock = clock;
+    this.#source = source;
+    this.#overflow = overflow;
   }
 
   create(): IIdentifierProvider {
-    const { clock, source, overflow } = this.#options;
+    const source = this.#source;
     return new IdentifierProvider(
-      generatorsFor({ clock, words: source && exactWords(source), overflow }),
+      generatorsFor({
+        clock: this.#clock,
+        words: source && exactWords(source),
+        overflow: this.#overflow,
+      }),
     ) as IIdentifierProvider;
   }
 }

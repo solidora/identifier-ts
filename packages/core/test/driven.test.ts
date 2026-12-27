@@ -284,3 +284,18 @@ describe("builder errors", () => {
     ).toThrow(new TypeError('withMillisecondOverflow() takes "advance" or "throw", not "wrap"'));
   });
 });
+
+test("options changed once drive returned don't change the builder", () => {
+  let late = (): void => {};
+  const builder = createIdentifierProvider().asDrivenBy((drive) => {
+    const options = drive.withClock(manualClock(MS)).withRandomSource(replaying(bytesOf(0, 0, 0)));
+    late = () => {
+      options
+        .withClock(manualClock(0))
+        .withRandomSource(replaying(bytesOf(0xffffffff, 0xffffffff, 0xffffffff)));
+    };
+    return options;
+  });
+  late();
+  expect(builder.create().generate("uuid7")).toBe("0193eb17-19e0-7000-8000-000000000000");
+});

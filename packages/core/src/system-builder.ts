@@ -103,17 +103,22 @@ class NativeIdentifierOptions {
 }
 
 class NativeIdentifierProviderBuilder {
-  readonly #options: NativeIdentifierOptions;
+  readonly #clock: ITimestampClock | undefined;
+  readonly #overflow: MillisecondOverflowBehavior;
 
-  constructor(options: NativeIdentifierOptions) {
-    this.#options = options;
+  constructor({ clock, overflow }: NativeIdentifierOptions) {
+    this.#clock = clock;
+    this.#overflow = overflow;
   }
 
   create(): IIdentifierProvider {
     const random = createRandomProvider().asNative().conformTo("secure").create();
-    const { clock, overflow } = this.#options;
     return new IdentifierProvider(
-      generatorsFor({ clock, words: pooledWords(random), overflow }),
+      generatorsFor({
+        clock: this.#clock,
+        words: pooledWords(random),
+        overflow: this.#overflow,
+      }),
     ) as IIdentifierProvider;
   }
 }

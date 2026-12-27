@@ -170,3 +170,16 @@ describe("builder errors", () => {
     }
   });
 });
+
+test("options changed once configure returned don't change the builder", () => {
+  let late = (): void => {};
+  const builder = createIdentifierProvider().asNative((native) => {
+    const options = native.withClock(manualClock(1));
+    late = () => {
+      options.withClock(manualClock(2));
+    };
+    return options;
+  });
+  late();
+  expect(builder.create().generate("uuid7")).toMatch(/^00000000-0001-/);
+});

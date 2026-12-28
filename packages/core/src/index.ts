@@ -4,13 +4,13 @@
  * `createIdentifierProvider().asNative(...)`.
  * @module
  */
-export { createIdentifierProvider } from "./system-builder.ts";
+export { createIdentifierProvider } from "./native-builder.ts";
 export type {
   IClockedNativeIdentifierOptions,
   IIdentifierProviderBuilder,
   INativeIdentifierOptions,
   INativeIdentifierProviderBuilder,
-} from "./system-builder.ts";
+} from "./native-builder.ts";
 export type {
   ClockedIdentifierKind,
   IdentifierKind,

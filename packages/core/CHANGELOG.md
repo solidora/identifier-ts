@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.4](https://github.com/solidora/identifier-ts/compare/identifier-v0.1.3...identifier-v0.1.4) (2026-12-28)
+
+
+### Bug Fixes
+
+* **playground:** use the released versions ([#26](https://github.com/solidora/identifier-ts/issues/26)) ([0bc2ec1](https://github.com/solidora/identifier-ts/commit/0bc2ec1da3334269cbcc31fd6288a56888ebbfcb)), refs [#25](https://github.com/solidora/identifier-ts/issues/25)
+
 ## [0.1.3](https://github.com/solidora/identifier-ts/compare/identifier-v0.1.2...identifier-v0.1.3) (2026-12-27)
 
 

@@ -8,7 +8,7 @@
     "deterministic": "node deterministic.ts"
   },
   "dependencies": {
-    "@solidora/identifier": "0.1.3",
+    "@solidora/identifier": "0.1.4",
     "@solidora/time": "0.3.0",
     "@solidora/time-adapter-native": "0.3.0"
   }

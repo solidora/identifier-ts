@@ -7,7 +7,7 @@ import {
 } from "../src/deterministic.ts";
 import { createIdentifierProvider } from "../src/index.ts";
 
-/** Ids per benchmark iteration: one id takes too little time to measure on its own. */
+/** Ids or providers per benchmark iteration: one takes too little time to measure on its own. */
 const BATCH = 1000;
 
 const MS = 1_734_815_980_000;
@@ -51,12 +51,14 @@ const randomCases = (provider: IIdentifierGenerator): Case[] => [
   ["randomId", () => provider.generate("randomId")],
 ];
 
-/** Generates `BATCH` ids; returns the last one, so the engine cannot drop the work. */
-const generate = (run: () => string) => (): string => {
-  let id = "";
-  for (let index = 0; index < BATCH; index++) id = run();
-  return id;
-};
+/** Calls `run` `BATCH` times; returns the last result, so the engine cannot drop the work. */
+const repeat =
+  <T>(run: () => T) =>
+  (): T => {
+    let last = run();
+    for (let index = 1; index < BATCH; index++) last = run();
+    return last;
+  };
 
 describe("native provider", () => {
   const provider = createIdentifierProvider()
@@ -76,14 +78,18 @@ describe("native provider", () => {
   ];
 
   test("generate", async ({ bench }) => {
-    await bench.compare(...cases.map(([name, run]) => bench(name, generate(run))));
+    await bench.compare(...cases.map(([name, run]) => bench(name, repeat(run))));
   });
 
   test("create", async ({ bench }) => {
-    await bench("create a provider", () =>
-      createIdentifierProvider()
-        .asNative((native) => native.withClock(steppingClock()))
-        .create()).run();
+    await bench(
+      `create ${BATCH} providers`,
+      repeat(() =>
+        createIdentifierProvider()
+          .asNative((native) => native.withClock(steppingClock()))
+          .create(),
+      ),
+    ).run();
   });
 });
 
@@ -94,6 +100,6 @@ describe("driven provider", () => {
   const cases = randomCases(provider);
 
   test("generate", async ({ bench }) => {
-    await bench.compare(...cases.map(([name, run]) => bench(name, generate(run))));
+    await bench.compare(...cases.map(([name, run]) => bench(name, repeat(run))));
   });
 });
